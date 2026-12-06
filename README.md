@@ -30,3 +30,21 @@ I compared each player's finishing in 2024-25 with their finishing in 2025-26. F
 - **Two seasons only.** One season pair is a short window. A single hot or cold streak can move a player's numbers a lot, and over more seasons those streaks average out. Checking more year pairs (MoneyPuck goes back to 2008-09) would make the result more robust.
 - **xG is model-dependent.** Expected goals come from MoneyPuck's model. A different xG model would change every player's finishing numbers, and with them the estimate of how much finishing is skill versus luck.
 - **Reading the slope.** One season's finishing is part skill and part luck, and the luck doesn't repeat, so it pulls the slope toward 0. The slope of 0.36 is therefore best read as how much of one season's finishing carries into the next, not as a direct measure of how persistent true finishing skill is. A simulation of pure-luck finishing from xG would separate the two directly.
+
+ ## Robustness
+
+I reran the main regression several ways to check that the result doesn't depend on one choice.
+
+| Check | n | Slope | SE |
+|---|---|---|---|
+| Main result (xG ≥ 10) | 248 | 0.36 | 0.06 |
+| xG ≥ 5 | 341 | 0.36 | 0.05 |
+| xG ≥ 15 | 168 | 0.38 | 0.07 |
+| Drop 2024-25 outliers (2 players) | 246 | 0.35 | 0.06 |
+| Drop outliers in either season (7 players) | 241 | 0.28 | 0.06 |
+
+- **xG cutoff:** the slope barely moves between 5, 10 and 15 xG, so the 10 xG choice isn't driving the result. The 15 xG group is slightly more persistent, which fits the idea that more shots means less luck, but the difference is within the standard errors.
+- **Outliers:** outliers are flagged with Tukey's fences (1.5 × IQR beyond the quartiles). Dropping the two 2024-25 outliers changes almost nothing. Dropping outliers in either season lowers the slope to 0.28. Part of that drop is mechanical: removing extreme values of the outcome (2025-26) flattens the slope by itself.
+- **Volume weighting:** for finishing per xG, the slope is 0.30 unweighted and 0.33 when each player is weighted by 2024-25 xG (weighted least squares). High-volume shooters' rates persist slightly more, but again the gap is within noise.
+
+In every version, the slope stays clearly above 0 and far below 1: finishing is mostly luck, with a real but modest skill component.
