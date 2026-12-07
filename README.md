@@ -6,7 +6,7 @@ Expected goals (xG) is defined as the total number of goals a player would be ex
 
 ## Data and Filters
 
-The data in this analysis comes from the 2024-25 and 2025-26 NHL regular seasons. I include all game situations (5v5, 4v5, 5v4, etc.) in order to include the maximum amount of shots per player. I only include forwards in the sample, because defensemen take a high volume of shots from the point, which are low percentage shots that make them difficult to compare in finishing. Additionally, I remove any player with fewer than 10 expected goals in either season in order to remove small denominators that may cause wild swings in the finishing per xG ratios. The seasons are merged on Player ID with 248 players in the dataset, dropping players that don't qualify for all filters in both seasons. Data courtesy of [MoneyPuck](https://moneypuck.com/data.htm).
+The data in this analysis comes from the 2024-25 and 2025-26 NHL regular seasons. I include all game situations (5v5, 4v5, 5v4, etc.) in order to include the maximum amount of shots per player. I only include forwards in the sample, because defensemen take a high volume of shots from the point, which are low percentage shots that make them difficult to compare in finishing. Additionally, I remove any player with fewer than 10 expected goals in either season in order to remove small denominators that may cause wild swings in the finishing per xG ratios. The seasons are merged on Player ID with 248 players in the dataset, dropping players that don't qualify for all filters in both seasons. For the robustness check in the last section, I apply the same filters to the 2021-22 through 2025-26 seasons. Data courtesy of [MoneyPuck](https://moneypuck.com/data.htm).
 
 ## Method
 
@@ -27,11 +27,11 @@ I compared each player's finishing in 2024-25 with their finishing in 2025-26. F
 ## Caveats
 
 - **Survivorship.** To stay in the sample, a player needs at least 10 xG in *both* seasons. That keeps established, high-volume forwards and drops depth players, so the result may not apply to them. The direction of any bias is unclear. Players with more shots have less noisy finishing, which could raise the slope. But players who lost ice time in 2025-26, possibly because they were finishing poorly, drop out, which could lower it.
-- **Two seasons only.** One season pair is a short window. A single hot or cold streak can move a player's numbers a lot, and over more seasons those streaks average out. Checking more year pairs (MoneyPuck goes back to 2008-09) would make the result more robust.
+- **One era.** The main result uses one season pair. Four pairs from 2021-22 to 2025-26 give the same answer (see Robustness); however, all of these results come from recent seasons. These results may not apply to earlier eras of the NHL, because finishing may not have always worked this way.
 - **xG is model-dependent.** Expected goals come from MoneyPuck's model. A different xG model would change every player's finishing numbers, and with them the estimate of how much finishing is skill versus luck.
 - **Reading the slope.** One season's finishing is part skill and part luck, and the luck doesn't repeat, so it pulls the slope toward 0. The slope of 0.36 is therefore best read as how much of one season's finishing carries into the next, not as a direct measure of how persistent true finishing skill is. A simulation of pure-luck finishing from xG would separate the two directly.
 
- ## Robustness
+## Robustness
 
 I reran the main regression several ways to check that the result doesn't depend on one choice.
 
@@ -42,9 +42,17 @@ I reran the main regression several ways to check that the result doesn't depend
 | xG ≥ 15 | 168 | 0.38 | 0.07 |
 | Drop 2024-25 outliers (2 players) | 246 | 0.35 | 0.06 |
 | Drop outliers in either season (7 players) | 241 | 0.28 | 0.06 |
+| 2021-22 -> 2022-23 | 237 | 0.36 | 0.07 |
+| 2022-23 -> 2023-24 | 238 | 0.42 | 0.06 |
+| 2023-24 -> 2024-25 | 242 | 0.36 | 0.06 |
+| Pooled 2021-22 to 2025-26 (359 players, SE clustered by player) | 965 | 0.37 | 0.04 |
+
 
 - **xG cutoff:** the slope barely moves between 5, 10 and 15 xG, so the 10 xG choice isn't driving the result. The 15 xG group is slightly more persistent, which fits the idea that more shots means less luck, but the difference is within the standard errors.
 - **Outliers:** outliers are flagged with Tukey's fences (1.5 × IQR beyond the quartiles). Dropping the two 2024-25 outliers changes almost nothing. Dropping outliers in either season lowers the slope to 0.28. Part of that drop is mechanical: removing extreme values of the outcome (2025-26) flattens the slope by itself.
 - **Volume weighting:** for finishing per xG, the slope is 0.30 unweighted and 0.33 when each player is weighted by 2024-25 xG (weighted least squares). High-volume shooters' rates persist slightly more, but again the gap is within noise.
+- **More seasons:** the slope is similar in every season pair since 2021-22 (0.36 to 0.42). Pooling all four pairs gives a slope estimate of about 0.37 (95% range 0.30 to 0.44). Many players appear in more than one pair, so I cluster standard errors by player. The 2024-25 -> 2025-26 result is consistent with other recent seasons.
+
+![Slope by season pair, with pooled estimate](figures/slope_by_pair.png)
 
 In every version, the slope stays clearly above 0 and far below 1: finishing is mostly luck, with a real but modest skill component.
